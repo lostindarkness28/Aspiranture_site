@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КПІ Аспірантура — Конструктор програм вступних випробувань</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="loginCard" class="login-wrapper no-print">
+    <div class="login-art">
+      <div class="brand">
+        <div class="brand-logo">КПІ</div>
+        <div>
+          <div class="brand-title">КПІ ім. Ігоря Сікорського</div>
+          <div class="brand-sub">Аспірантура</div>
+        </div>
+      </div>
+      <div>
+        <h1>Програми вступних іспитів без Word і пересилання файлів</h1>
+        <p>Складайте тематичні розділи, затверджуйте програму та вигружайте готовий документ за офіційним шаблоном.</p>
+      </div>
+      <small>Система формування програм вступних іспитів (PhD)</small>
+    </div>
+
+    <div class="login-form-side">
+      <div class="login-box">
+        <h2>Вхід до системи</h2>
+        <p class="muted">Введіть корпоративний логін та пароль співробітника</p>
+
+        <div class="form-group">
+          <label for="loginInput">Корпоративний логін <span class="req">*</span></label>
+          <input id="loginInput" type="text" placeholder="login@kpi.ua" autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Пароль <span class="req">*</span></label>
+          <input id="passwordInput" type="password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+
+        <div id="loginError" class="field-feedback err hidden" role="alert"></div>
+
+        <button id="btnLogin" class="btn btn-primary btn-full" onclick="doLogin()">Увійти в систему</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="workspace" class="hidden">
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <div class="brand-logo sm">КПІ</div>
+        <div>
+          <div class="topbar-title">Конструктор програм вступних випробувань</div>
+          <div class="topbar-meta">
+            <span id="currentUserName"></span> (<span id="currentUserEmail"></span>) • <span id="currentUserRole" class="role-pill"></span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="programStatusBadge" class="badge"></span>
+        <button id="btnApprove" class="btn btn-success" onclick="changeStatus('Approved')">Затвердити</button>
+        <button id="btnReopen" class="btn btn-warning" onclick="changeStatus('Draft')">На доопрацювання</button>
+        <div class="divider"></div>
+        <button id="btnExportWord" class="btn btn-outline" onclick="exportWord()">Word (.doc)</button>
+        <button id="btnExportPdf" class="btn btn-outline" onclick="exportPdf()">Друк / PDF</button>
+        <button id="btnLogout" class="btn btn-ghost" onclick="doLogout()">Вийти</button>
+      </div>
+    </header>
+
+    <div id="statusFeedback" class="status-bar no-print hidden" role="status"></div>
+
+    <main class="main-grid">
+      <div class="editor-col no-print">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-tab="general" aria-selected="true">Паспорт</button>
+          <button class="tab" role="tab" data-tab="add" aria-selected="false">Новий розділ</button>
+          <button class="tab" role="tab" data-tab="list" aria-selected="false">Структура<span id="discCount" class="count">0</span></button>
+        </div>
+
+        <section class="panel active" id="panel-general">
+          <div class="panel-head"><h3>Паспорт програми іспиту</h3></div>
+          <div class="row">
+            <div class="col">
+              <label for="specialtySelect">Спеціальність <span class="req">*</span></label>
+              <select id="specialtySelect"></select>
+            </div>
+            <div class="col-sm">
+              <label for="academicYear">Навчальний рік <span class="req">*</span></label>
+              <input id="academicYear" type="text" value="2026–2027" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="programGoal">Мета та загальні вимоги <span class="hint">(макс. 2000 символів)</span></label>
+            <textarea id="programGoal" rows="5" maxlength="2000"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="programDevelopers">Розробники програми</label>
+            <input id="programDevelopers" type="text" placeholder="проф. Сулема Є. С., доц. Коваленко О. П." />
+          </div>
+          <div class="form-group">
+            <label for="programGuarantor">Гарант освітньої програми</label>
+            <input id="programGuarantor" type="text" placeholder="Євгенія СУЛЕМА" />
+          </div>
+
+          <div id="generalFeedback" class="field-feedback hidden" role="status"></div>
+
+          <div class="card-actions">
+            <button id="btnSaveGeneral" class="btn btn-primary" onclick="saveGeneral()">Зберегти відомості</button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-add">
+          <div class="panel-head">
+            <h3>Новий тематичний розділ</h3>
+            <span id="nextSectionBadge" class="section-num-pill">Підрозділ 2.1</span>
+          </div>
+          <div class="form-group">
+            <label for="discTitle">Назва підрозділу / дисципліни <span class="req">*</span> <span class="hint">(номер присвоюється автоматично)</span></label>
+            <div class="prefix-input-group">
+              <span id="nextSectionPrefix" class="prefix-tag">2.1.</span>
+              <input id="discTitle" type="text" placeholder="Архітектура та проєктування програмного забезпечення" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <label for="discCredits">Кредити ECTS (1–30) <span class="req">*</span></label>
+              <input id="discCredits" type="number" step="0.5" value="5" oninput="recalcFromCredits()" />
+            </div>
+            <div class="col">
+              <label for="discHours">Обсяг годин (1 кр. = 30 год.)</label>
+              <input id="discHours" type="number" step="15" value="150" oninput="recalcFromHours()" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="discQuestions">Екзаменаційні питання <span class="hint">(кожне з нового рядка — нумеруються автоматично)</span></label>
+            <textarea id="discQuestions" rows="6" placeholder="Діаграми компонентів та їх використання.&#10;Відношення між класами та їх виявлення."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="discLiterature">Рекомендована література <span class="hint">(кожне джерело з нового рядка — наскрізна нумерація)</span></label>
+            <textarea id="discLiterature" rows="4" placeholder="Назва підручника, автор, видавництво, рік."></textarea>
+          </div>
+
+          <div id="addFeedback" class="field-feedback hidden" role="status"></div>
+
+          <div class="card-actions">
+            <button id="btnAddDiscipline" class="btn btn-success" onclick="addDiscipline()">Зберегти розділ</button>
+            <button id="btnClearForm" class="btn btn-ghost" onclick="clearForm()">Очистити поля</button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-list">
+          <div class="panel-head"><h3>Структура програми</h3></div>
+          <div id="listFeedback" class="field-feedback hidden" role="status"></div>
+          <div id="disciplinesList"></div>
+        </section>
+      </div>
+
+      <div class="preview-col">
+        <div class="preview-toolbar no-print">Попередній перегляд за шаблоном КПІ (A4)</div>
+        <div id="printPreview" class="a4-sheet"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
